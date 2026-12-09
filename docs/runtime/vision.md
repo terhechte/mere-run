@@ -23,7 +23,7 @@ model ID.
 | --- | --- | --- |
 | `vision caption` | Generate training-friendly captions for images. | Qwen3-VL 2B Instruct 4-bit, downloaded on first use |
 | `vision inspect` | Describe or answer questions about an image using Qwen3-VL. | Default local vision-language model, downloaded on first use |
-| `vision watch` | Watch a video and emit proactive replies with native MIRAGE. | Explicit local MIRAGE Qwen3.5 checkpoint |
+| `vision watch` | Watch a video file, webcam, or network feed with native MIRAGE. | Explicit local MIRAGE Qwen3.5 checkpoint |
 | `vision embed` | Generate shared text and image embeddings with native Qwen3-VL. | `vision-embed-qwen3-vl-2b` |
 | `vision ocr` | Extract text from images with LightOnOCR, GLM-OCR, Infinity-Parser2, or Unlimited-OCR-2. | `vision-ocr-lighton` |
 | `vision vectorize` | [Convert a raster image to editable SVG](./unlimited-svg.md). | `vision-vectorize-unlimited-svg` |
@@ -69,10 +69,11 @@ reconstruct-3d-multiview`. For the image-family spellings, see the
 
 ## MIRAGE video understanding
 
-`vision watch` processes a local video at one frame per second on Apple Silicon
-macOS. The model can stay silent until an event happens, or answer a question
-about what it has seen. Each nonempty reply is a JSON line with `seconds` and
-`text` fields.
+`vision watch` samples a video file, webcam, or network feed at one frame per
+second on Apple Silicon macOS. One MLX session runs MIRAGE's frame cross-attention
+and retains context across samples. The model can stay silent until an event
+happens or answer a question about what it has seen. Each nonempty reply is a
+JSON line with `seconds` and `text` fields.
 
 Download an original [Kyutai MIRAGE Qwen3.5 checkpoint](https://huggingface.co/collections/kyutai/mirage).
 The runtime accepts the 0.8B, 4B, 9B, and 9B-demo layouts. Keep `mirage.json`,
@@ -87,13 +88,33 @@ mere.run vision watch ./video.mp4 --model ./mirage-4b \
   --prompt "Tell me when a dog appears."
 ```
 
-Send a question on the last frame with `--force-reply`. Use `--at` to place
-the user turn at a specific whole second.
+For a video file, `--force-reply` sends the question on the last frame by
+default. Use `--at` to place the user turn at a specific whole second.
 
 ```bash
 mere.run vision watch ./video.mp4 --model ./mirage-4b \
   --prompt "What happened in the video?" --force-reply
 ```
+
+For a webcam, select its index with `--camera` and allow camera access if macOS
+asks. For a network feed, install FFmpeg on your PATH or set `MERERUN_FFMPEG`
+to its executable path. `--stream` accepts HTTP(S), including HLS, RTSP(S), and
+RTMP(S) URLs supported by the installed FFmpeg.
+
+```bash
+hf download kyutai/mirage-Qwen3.5-0.8B --local-dir ./mirage-0.8b
+mere.run vision watch --camera 0 --model ./mirage-0.8b \
+  --prompt "Tell me when someone holds up a mug."
+
+mere.run vision watch --stream 'rtsp://camera.local/live' --model ./mirage-0.8b \
+  --prompt "Tell me when someone walks into view." --duration-seconds 60
+```
+
+Live sources send the prompt on the first sample by default. With `--at`, the
+first available sample at or after that second receives the prompt. Add
+`--force-reply` to get an immediate answer on that sample. If inference falls
+behind, only the newest waiting frame is kept. Press Ctrl-C to stop, or use
+`--duration-seconds` to set a cutoff on the source timeline.
 
 Swift clients can call `MirageSession.observe(_:at:userMessage:maxNewTokens:speakBias:forceReply:)`
 from `MereRunCore` to pass `MediaIO.MediaImage` frames and user turns from their

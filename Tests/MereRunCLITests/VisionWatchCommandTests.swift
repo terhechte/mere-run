@@ -24,4 +24,32 @@ final class VisionWatchCommandTests: XCTestCase {
             XCTAssertThrowsError(try VisionWatch.parse(base + options))
         }
     }
+
+    func testParsesLiveInputsThroughRoot() throws {
+        let base = ["vision", "watch", "-m", "checkpoint", "--prompt", "Tell me when a dog appears."]
+        let camera = try XCTUnwrap(MereRunCLI.parseAsRoot(base + ["--camera", "0"]) as? VisionWatch)
+        XCTAssertEqual(camera.camera, 0)
+        XCTAssertNil(camera.video)
+        XCTAssertNil(camera.stream)
+
+        let url = "rtsp://127.0.0.1:8554/live"
+        let stream = try XCTUnwrap(MereRunCLI.parseAsRoot(
+            base + ["--stream", url, "--duration-seconds", "6", "--at", "2"]
+        ) as? VisionWatch)
+        XCTAssertEqual(stream.stream, url)
+        XCTAssertEqual(stream.durationSeconds, 6)
+        XCTAssertEqual(stream.at, 2)
+    }
+
+    func testRejectsMissingConflictingAndInvalidLiveInputs() {
+        let base = ["vision", "watch", "-m", "checkpoint", "--prompt", "Watch for a dog."]
+        for source in [
+            [], ["file.mp4", "--camera", "0"], ["--camera", "0", "--stream", "https://example.com/live"],
+            ["--camera", "-1"], ["--stream", "file:///tmp/clip.mp4"], ["--stream", "http://"],
+            ["file.mp4", "--duration-seconds", "2"], ["--camera", "0", "--duration-seconds", "0"],
+            ["--camera", "0", "--duration-seconds", "5", "--at", "5"],
+        ] {
+            XCTAssertThrowsError(try MereRunCLI.parseAsRoot(base + source), "\(source)")
+        }
+    }
 }

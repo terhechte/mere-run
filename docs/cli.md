@@ -77,7 +77,7 @@ against the CLI and fails if they disagree.
   - `mere.run vision segment` — Segment prompted objects in an image with the native SAM 3.1 runtime.
   - `mere.run vision track` — Track prompted objects through a video with the native SAM 3.1 runtime.
   - `mere.run vision track-live` — Capture from a camera and track text-prompted objects with the native SAM 3.1 runtime.
-  - `mere.run vision watch` — Watch a local video with MIRAGE and stream timestamped replies as JSON Lines.
+  - `mere.run vision watch` — Watch a video file, camera, or network stream with MIRAGE and emit timestamped JSON Lines.
   - `mere.run vision pose` — Detect body, hand, and face landmarks in an image with the native platform runtime.
   - `mere.run vision flow` — Generate dense optical flow between two equal-size images.
   - `mere.run vision depth` — Estimate affine-invariant depth for a still image with native Marigold V2.
@@ -1829,15 +1829,18 @@ Key options:
 
 ### `mere.run vision watch`
 
-Process a local video at one frame per second with a native MIRAGE Qwen3.5
-checkpoint on macOS. The command emits nonempty replies as JSON Lines.
+Sample a video file, webcam, or network feed at one frame per second with a
+native MIRAGE Qwen3.5 checkpoint on macOS. Nonempty replies appear as JSON Lines.
 See [MIRAGE video understanding](./runtime/vision.md#mirage-video-understanding)
 for checkpoint setup and examples.
 
 - `--model`, `-m` selects the local checkpoint directory.
 - `--prompt` sets the question or instruction to send to the model.
-- `--at` sets when to send the prompt in whole seconds. The default is the first
-  frame, or the last frame with `--force-reply`.
+- Supply a file path, `--camera <index>`, or `--stream <url>`. Network inputs
+  use FFmpeg. Use `--duration-seconds` to set a cutoff for a camera or stream.
+- `--at` sets when to send the prompt in whole seconds. For a file, it defaults
+  to the first frame or the last frame with `--force-reply`. For a live source,
+  the default is the first available frame.
 - `--force-reply` disallows silence on the frame that receives the prompt.
 - `--max-new-tokens` caps each reply at 64 tokens by default.
 - `--speak-bias` adjusts the speak logit and defaults to zero.

@@ -282,7 +282,7 @@ plutil -insert SURequireSignedFeed -bool true "${contents}/Info.plist"
 # TCC usage strings. The CLI opens the camera as a child of this bundle and Voice Studio records
 # microphone references in the app process, so both descriptions must live in the bundle plist.
 plutil -insert NSCameraUsageDescription -string \
-  "MereRun uses the camera for live object tracking (vision track-live)." "${contents}/Info.plist"
+  "MereRun uses the camera to track objects and watch for events with MIRAGE." "${contents}/Info.plist"
 plutil -insert NSMicrophoneUsageDescription -string \
   "MereRun uses the microphone to record local voice references and transcription input, and to accompany live music." "${contents}/Info.plist"
 # The bundled CLI reads registered model locations on external and network volumes;

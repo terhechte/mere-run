@@ -163,7 +163,7 @@ enum FFmpegProcess {
         return Result(stdout: stdout, stderr: stderr)
     }
 
-    private static func resolveTool(_ tool: String) throws -> URL {
+    static func resolveTool(_ tool: String) throws -> URL {
         let raw = tool
         if raw.contains("/") {
             let url = URL(fileURLWithPath: raw)

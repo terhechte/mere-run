@@ -763,6 +763,9 @@ extension CommandFlags {
             "--speak-bias": "0.0"
         ]
 
+        package static let camera = "--camera"
+        package static let stream = "--stream"
+        package static let durationSeconds = "--duration-seconds"
         package static let model = "--model"
         package static let prompt = "--prompt"
         package static let at = "--at"
